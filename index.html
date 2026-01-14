@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Focus | Executive Workspace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Configuration for Custom Colors/Fonts -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gray: {
+                            850: '#1f2937',
+                            900: '#111827',
+                            950: '#0B0F19', // Deep background
+                        },
+                        accent: {
+                            500: '#6366f1', // Indigo
+                            600: '#4f46e5',
+                            glow: 'rgba(99, 102, 241, 0.15)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+                        'glow': '0 0 20px rgba(99, 102, 241, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Icons (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4B5563; 
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0B0F19;
+            color: #E5E7EB;
+            overflow: hidden; /* App-like feel */
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col md:flex-row text-gray-100 antialiased selection:bg-accent-500 selection:text-white">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden h-16 glass-panel flex items-center justify-between px-4 z-50">
+        <div class="flex items-center gap-2">
+            <i class="ph-fill ph-hexagon text-accent-500 text-2xl"></i>
+            <span class="font-bold text-lg tracking-tight">Nexus</span>
+        </div>
+        <button id="mobileMenuBtn" class="p-2 text-gray-400 hover:text-white">
+            <i class="ph ph-list text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-20 lg:w-64 h-full glass-panel border-r border-gray-800 z-40 transition-all duration-300">
+        <!-- Logo -->
+        <div class="h-20 flex items-center justify-center lg:justify-start lg:px-6 border-b border-gray-800/50">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <div class="absolute inset-0 bg-accent-500 blur opacity-40 rounded-full"></div>
+                    <i class="ph-fill ph-hexagon text-accent-500 text-3xl relative z-10"></i>
+                </div>
+                <span class="hidden lg:block font-bold text-xl tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">Nexus Focus</span>
+            </div>
+        </div>
+
+        <!-- Nav Items -->
+        <div class="flex-1 py-6 flex flex-col gap-2 px-3">
+            <button onclick="router.navigate('dashboard')" class="nav-item active flex items-center gap-3 p-3 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group">
+                <i class="ph ph-squares-four text-2xl group-hover:text-accent-500 transition-colors"></i>
+                <span class="hidden lg:block font-medium">Dashboard</span>
+            </button>
+            
+            <button onclick="router.navigate('tasks')" class="nav-item flex items-center gap-3 p-3 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group">
+                <i class="ph ph-kanban text-2xl group-hover:text-accent-500 transition-colors"></i>
+                <span class="hidden lg:block font-medium">Kanban Projects</span>
+            </button>
+            
+            <button onclick="router.navigate('notes')" class="nav-item flex items-center gap-3 p-3 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group">
+                <i class="ph ph-notebook text-2xl group-hover:text-accent-500 transition-colors"></i>
+                <span class="hidden lg:block font-medium">Smart Notes</span>
+            </button>
+            
+            <button onclick="router.navigate('focus')" class="nav-item flex items-center gap-3 p-3 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group">
+                <i class="ph ph-timer text-2xl group-hover:text-accent-500 transition-colors"></i>
+                <span class="hidden lg:block font-medium">Deep Focus</span>
+            </button>
+
+            <button onclick="router.navigate('tools')" class="nav-item flex items-center gap-3 p-3 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group">
+                <i class="ph ph-briefcase text-2xl group-hover:text-accent-500 transition-colors"></i>
+                <span class="hidden lg:block font-medium">Pro Toolkit</span>
+            </button>
+        </div>
+
+        <!-- User/Settings -->
+        <div class="p-4 border-t border-gray-800/50">
+            <button class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-all">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-accent-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs">US</div>
+                <div class="hidden lg:flex flex-col items-start">
+                    <span class="text-sm font-medium text-white">User Space</span>
+                    <span class="text-xs text-gray-500">Local Storage</span>
+                </div>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-full overflow-hidden relative">
+        <!-- Background Gradients -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+            <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-accent-600/10 rounded-full blur-[120px]"></div>
+            <div class="absolute top-[40%] -right-[10%] w-[40%] h-[40%] bg-purple-600/10 rounded-full blur-[100px]"></div>
+        </div>
+
+        <div id="app-content" class="h-full w-full overflow-y-auto p-4 md:p-8 scroll-smooth">
+            <!-- Content Injected via JS -->
+        </div>
+    </main>
+
+    <!-- Templates -->
+    
+    <!-- 1. DASHBOARD TEMPLATE -->
+    <template id="tpl-dashboard">
+        <div class="max-w-7xl mx-auto animate-fade-in space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-white mb-1">Good Morning, Leader.</h1>
+                    <p class="text-gray-400">Here is your productivity overview for today.</p>
+                </div>
+                <div class="flex items-center gap-3 text-sm font-medium bg-white/5 border border-white/10 px-4 py-2 rounded-full backdrop-blur-md">
+                    <i class="ph-fill ph-calendar-blank text-accent-500"></i>
+                    <span id="current-date">Oct 24, 2025</span>
+                </div>
+            </div>
+
+            <!-- Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                
+                <!-- Quick Metrics -->
+                <div class="glass-card p-6 rounded-2xl col-span-1 md:col-span-1 lg:col-span-1 flex flex-col justify-between h-40">
+                    <div class="flex justify-between items-start">
+                        <div class="p-2 bg-accent-500/20 rounded-lg text-accent-500">
+                            <i class="ph-fill ph-check-circle text-xl"></i>
+                        </div>
+                        <span class="text-xs font-bold text-green-400 flex items-center gap-1">+12% <i class="ph-bold ph-arrow-up-right"></i></span>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-white" id="dash-tasks-done">0</div>
+                        <div class="text-sm text-gray-400">Tasks Completed</div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl col-span-1 md:col-span-1 lg:col-span-1 flex flex-col justify-between h-40">
+                    <div class="flex justify-between items-start">
+                        <div class="p-2 bg-purple-500/20 rounded-lg text-purple-400">
+                            <i class="ph-fill ph-hourglass text-xl"></i>
+                        </div>
+                        <span class="text-xs font-bold text-gray-500">Today</span>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-white"><span id="dash-focus-mins">0</span><span class="text-lg text-gray-500 font-normal">m</span></div>
+                        <div class="text-sm text-gray-400">Deep Focus Time</div>
+                    </div>
+                </div>
+
+                <!-- Quick Capture -->
+                <div class="glass-card p-6 rounded-2xl col-span-1 md:col-span-1 lg:col-span-2 h-40 relative overflow-hidden group">
+                    <div class="absolute right-0 top-0 p-32 bg-accent-600/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+                    <h3 class="font-semibold text-lg text-white mb-2">Quick Capture</h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="quick-task-input" placeholder="What needs to be done?" class="bg-gray-900/50 border border-gray-700 text-sm rounded-xl block w-full p-3 focus:ring-accent-500 focus:border-accent-500 placeholder-gray-500 text-white">
+                        <button onclick="app.addQuickTask()" class="bg-accent-600 hover:bg-accent-700 text-white p-3 rounded-xl transition-colors">
+                            <i class="ph-bold ph-plus"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Press Enter to save to 'Inbox'</p>
+                </div>
+
+                <!-- Priority Focus -->
+                <div class="glass-card p-6 rounded-2xl col-span-1 md:col-span-2 lg:col-span-2 row-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-semibold text-lg text-white">Priority Tasks</h3>
+                        <button onclick="router.navigate('tasks')" class="text-xs text-accent-500 hover:text-accent-400 font-medium">View Board</button>
+                    </div>
+                    <div class="space-y-3" id="dash-priority-list">
+                        <!-- Injected JS -->
+                        <div class="text-center py-10 text-gray-500">
+                            <i class="ph ph-coffee text-3xl mb-2 block"></i>
+                            No high priority tasks. Enjoy your coffee.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Notes -->
+                <div class="glass-card p-6 rounded-2xl col-span-1 md:col-span-1 lg:col-span-2 row-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-semibold text-lg text-white">Recent Notes</h3>
+                        <button onclick="router.navigate('notes')" class="p-1 rounded-lg hover:bg-white/10 text-gray-400"><i class="ph ph-plus"></i></button>
+                    </div>
+                    <div class="space-y-3" id="dash-notes-list">
+                         <!-- Injected JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 2. KANBAN TEMPLATE -->
+    <template id="tpl-tasks">
+        <div class="h-full flex flex-col animate-fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Project Board</h2>
+                    <p class="text-sm text-gray-400">Manage your workflow.</p>
+                </div>
+                <button onclick="app.showAddTaskModal()" class="bg-white text-gray-900 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center gap-2">
+                    <i class="ph-bold ph-plus"></i> New Task
+                </button>
+            </div>
+
+            <!-- Board Area -->
+            <div class="flex-1 overflow-x-auto pb-4">
+                <div class="flex gap-6 h-full min-w-[1000px]">
+                    <!-- Column: Inbox -->
+                    <div class="w-80 flex flex-col glass-panel rounded-xl border-t-4 border-t-gray-500/50 bg-gray-800/20">
+                        <div class="p-4 flex justify-between items-center border-b border-white/5">
+                            <h3 class="font-semibold text-gray-300">Inbox</h3>
+                            <span class="bg-gray-800 text-xs px-2 py-1 rounded-full text-gray-400" id="count-inbox">0</span>
+                        </div>
+                        <div class="p-3 flex-1 overflow-y-auto space-y-3" id="col-inbox" ondrop="kanban.drop(event)" ondragover="kanban.allowDrop(event)">
+                            <!-- Cards go here -->
+                        </div>
+                    </div>
+
+                    <!-- Column: To Do -->
+                    <div class="w-80 flex flex-col glass-panel rounded-xl border-t-4 border-t-accent-500 bg-gray-800/20">
+                        <div class="p-4 flex justify-between items-center border-b border-white/5">
+                            <h3 class="font-semibold text-white">To Do</h3>
+                            <span class="bg-gray-800 text-xs px-2 py-1 rounded-full text-gray-400" id="count-todo">0</span>
+                        </div>
+                        <div class="p-3 flex-1 overflow-y-auto space-y-3" id="col-todo" ondrop="kanban.drop(event)" ondragover="kanban.allowDrop(event)">
+                            <!-- Cards go here -->
+                        </div>
+                    </div>
+
+                    <!-- Column: In Progress -->
+                    <div class="w-80 flex flex-col glass-panel rounded-xl border-t-4 border-t-yellow-500 bg-gray-800/20">
+                        <div class="p-4 flex justify-between items-center border-b border-white/5">
+                            <h3 class="font-semibold text-white">In Progress</h3>
+                            <span class="bg-gray-800 text-xs px-2 py-1 rounded-full text-gray-400" id="count-progress">0</span>
+                        </div>
+                        <div class="p-3 flex-1 overflow-y-auto space-y-3" id="col-progress" ondrop="kanban.drop(event)" ondragover="kanban.allowDrop(event)">
+                            <!-- Cards go here -->
+                        </div>
+                    </div>
+
+                    <!-- Column: Done -->
+                    <div class="w-80 flex flex-col glass-panel rounded-xl border-t-4 border-t-green-500 bg-gray-800/20">
+                        <div class="p-4 flex justify-between items-center border-b border-white/5">
+                            <h3 class="font-semibold text-white">Done</h3>
+                            <span class="bg-gray-800 text-xs px-2 py-1 rounded-full text-gray-400" id="count-done">0</span>
+                        </div>
+                        <div class="p-3 flex-1 overflow-y-auto space-y-3" id="col-done" ondrop="kanban.drop(event)" ondragover="kanban.allowDrop(event)">
+                            <!-- Cards go here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 3. FOCUS TEMPLATE -->
+    <template id="tpl-focus">
+        <div class="h-full flex flex-col items-center justify-center animate-fade-in relative">
+            
+            <div class="glass-panel p-10 md:p-16 rounded-3xl text-center border-2 border-white/5 shadow-glow relative z-10 w-full max-w-2xl">
+                <div class="absolute top-4 right-4">
+                    <button onclick="focusTimer.toggleSound()" id="sound-btn" class="p-3 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 transition-all">
+                        <i class="ph-fill ph-speaker-slash text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="flex justify-center gap-4 mb-8">
+                    <button onclick="focusTimer.setMode('pomodoro')" id="btn-pomodoro" class="px-4 py-1.5 rounded-full text-sm font-medium bg-accent-600 text-white transition-all">Pomodoro</button>
+                    <button onclick="focusTimer.setMode('short')" id="btn-short" class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-400 hover:text-white hover:bg-white/10 transition-all">Short Break</button>
+                    <button onclick="focusTimer.setMode('long')" id="btn-long" class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-400 hover:text-white hover:bg-white/10 transition-all">Long Break</button>
+                </div>
+
+                <div class="text-8xl md:text-9xl font-mono font-bold tracking-tighter text-white mb-8 tabular-nums" id="timer-display">
+                    25:00
+                </div>
+
+                <div class="flex items-center justify-center gap-6">
+                    <button onclick="focusTimer.reset()" class="p-4 rounded-2xl bg-gray-700/50 hover:bg-gray-700 text-white transition-all">
+                        <i class="ph-fill ph-arrow-counter-clockwise text-2xl"></i>
+                    </button>
+                    <button onclick="focusTimer.toggle()" id="timer-toggle-btn" class="px-12 py-4 rounded-2xl bg-white text-gray-900 hover:bg-gray-200 font-bold text-xl transition-all flex items-center gap-2">
+                        START
+                    </button>
+                </div>
+
+                <div class="mt-8 text-sm text-gray-500">
+                    <span id="focus-message">Ready to focus?</span>
+                </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-2xl">
+                <div class="glass-card p-4 rounded-xl text-center cursor-pointer hover:bg-white/5" onclick="focusTimer.playAmbient('rain')">
+                    <i class="ph-fill ph-cloud-rain text-2xl text-blue-400 mb-2"></i>
+                    <p class="text-xs text-gray-400">Rain</p>
+                </div>
+                <div class="glass-card p-4 rounded-xl text-center cursor-pointer hover:bg-white/5" onclick="focusTimer.playAmbient('cafe')">
+                    <i class="ph-fill ph-coffee text-2xl text-orange-400 mb-2"></i>
+                    <p class="text-xs text-gray-400">Cafe</p>
+                </div>
+                <div class="glass-card p-4 rounded-xl text-center cursor-pointer hover:bg-white/5" onclick="focusTimer.playAmbient('forest')">
+                    <i class="ph-fill ph-tree text-2xl text-green-400 mb-2"></i>
+                    <p class="text-xs text-gray-400">Forest</p>
+                </div>
+                <div class="glass-card p-4 rounded-xl text-center cursor-pointer hover:bg-white/5" onclick="focusTimer.playAmbient('white')">
+                    <i class="ph-fill ph-waves text-2xl text-gray-400 mb-2"></i>
+                    <p class="text-xs text-gray-400">White Noise</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 4. NOTES TEMPLATE -->
+    <template id="tpl-notes">
+        <div class="h-full flex flex-col md:flex-row gap-6 animate-fade-in">
+            <!-- Sidebar list -->
+            <div class="w-full md:w-64 glass-panel rounded-xl flex flex-col h-1/3 md:h-full">
+                <div class="p-4 border-b border-white/5 flex justify-between items-center">
+                    <h3 class="font-semibold text-gray-200">My Notes</h3>
+                    <button onclick="notesApp.create()" class="text-accent-500 hover:text-white"><i class="ph-bold ph-plus"></i></button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-2 space-y-1" id="notes-list">
+                    <!-- Note items -->
+                </div>
+            </div>
+
+            <!-- Editor -->
+            <div class="flex-1 glass-panel rounded-xl flex flex-col h-2/3 md:h-full relative overflow-hidden">
+                <div id="empty-note-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-500 z-10 bg-gray-900/90">
+                    <i class="ph-duotone ph-pencil-simple-slash text-6xl mb-4"></i>
+                    <p>Select or create a note to start writing.</p>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="p-3 border-b border-white/5 flex items-center justify-between bg-gray-900/50">
+                    <input type="text" id="note-title" placeholder="Untitled Note" class="bg-transparent border-none text-lg font-bold text-white focus:ring-0 w-full placeholder-gray-600" oninput="notesApp.saveCurrent()">
+                    <div class="flex gap-2">
+                        <button onclick="notesApp.aiSummarize()" title="AI Summarize (Simulated)" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent-500/10 text-accent-400 hover:bg-accent-500/20 text-xs font-medium border border-accent-500/20">
+                            <i class="ph-fill ph-magic-wand"></i> AI Fix
+                        </button>
+                        <button onclick="notesApp.deleteCurrent()" class="p-2 text-red-400 hover:bg-red-500/10 rounded-lg"><i class="ph ph-trash"></i></button>
+                    </div>
+                </div>
+
+                <!-- Text Area -->
+                <textarea id="note-content" class="flex-1 w-full bg-transparent p-6 text-gray-300 focus:outline-none resize-none font-mono text-sm leading-relaxed" placeholder="Start typing here..." oninput="notesApp.saveCurrent()"></textarea>
+                
+                <div class="p-2 border-t border-white/5 bg-gray-900/50 text-xs text-gray-500 flex justify-between">
+                    <span id="note-meta">0 words</span>
+                    <span>Markdown Supported</span>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 5. TOOLS TEMPLATE -->
+    <template id="tpl-tools">
+        <div class="max-w-4xl mx-auto animate-fade-in space-y-8">
+            <h2 class="text-2xl font-bold text-white mb-6">Professional Toolkit</h2>
+
+            <!-- Tool 1: Citation Generator -->
+            <div class="glass-card p-6 rounded-2xl">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="p-2 bg-blue-500/20 rounded-lg text-blue-400"><i class="ph-fill ph-quotes text-xl"></i></div>
+                    <h3 class="font-bold text-lg text-white">Smart Citation Generator</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <input type="text" id="cite-author" placeholder="Author (Last, First)" class="input-std">
+                    <input type="text" id="cite-title" placeholder="Article/Book Title" class="input-std">
+                    <input type="text" id="cite-source" placeholder="Publisher/Website" class="input-std">
+                    <input type="number" id="cite-year" placeholder="Year" class="input-std">
+                    <input type="text" id="cite-url" placeholder="URL (if website)" class="input-std md:col-span-2">
+                </div>
+                <div class="flex justify-end gap-2 mb-4">
+                    <button onclick="tools.generateCitation('apa')" class="btn-secondary text-sm">APA 7</button>
+                    <button onclick="tools.generateCitation('mla')" class="btn-secondary text-sm">MLA 9</button>
+                    <button onclick="tools.generateCitation('bibtex')" class="btn-secondary text-sm">BibTeX</button>
+                </div>
+                <div class="bg-gray-900/50 p-4 rounded-xl border border-gray-700 font-mono text-sm text-gray-300 relative group">
+                    <p id="cite-output" class="break-all">Result will appear here...</p>
+                    <button onclick="tools.copyCitation()" class="absolute top-2 right-2 p-1.5 bg-gray-700 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity">Copy</button>
+                </div>
+            </div>
+
+            <!-- Tool 2: Email Formalizer -->
+            <div class="glass-card p-6 rounded-2xl">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="p-2 bg-purple-500/20 rounded-lg text-purple-400"><i class="ph-fill ph-envelope-simple text-xl"></i></div>
+                    <h3 class="font-bold text-lg text-white">Executive Email Formalizer</h3>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">Draft a rough email and let the "AI" polish it for business context.</p>
+                <textarea id="email-input" rows="4" class="w-full bg-gray-900/50 border border-gray-700 rounded-xl p-3 text-sm text-white focus:ring-accent-500 focus:border-accent-500 mb-4" placeholder="e.g. hey boss i need tomorrow off bc i am sick"></textarea>
+                <div class="flex justify-between items-center">
+                    <div class="flex gap-2">
+                        <button onclick="tools.formalizeEmail('polite')" class="btn-primary text-sm px-4 py-2">Make Professional</button>
+                        <button onclick="tools.formalizeEmail('direct')" class="btn-secondary text-sm px-4 py-2">Make Direct</button>
+                    </div>
+                </div>
+                <div id="email-output-container" class="hidden mt-4 animate-fade-in">
+                    <div class="bg-gray-800/50 p-4 rounded-xl border border-gray-700">
+                        <h4 class="text-xs font-bold text-accent-400 uppercase tracking-wider mb-2">Polished Draft</h4>
+                        <p id="email-output" class="text-sm text-gray-200 whitespace-pre-wrap"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Modal for New Task -->
+    <div id="modal-task" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="app.closeModal()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md glass-panel p-6 rounded-2xl border border-white/10 shadow-2xl">
+            <h3 class="text-xl font-bold text-white mb-4">New Task</h3>
+            <input type="text" id="modal-task-title" placeholder="Task Title" class="input-std mb-3 text-lg font-medium">
+            <textarea id="modal-task-desc" placeholder="Description (Optional)" class="input-std mb-3 min-h-[80px]"></textarea>
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <select id="modal-task-priority" class="input-std bg-gray-800">
+                    <option value="low">Low Priority</option>
+                    <option value="medium" selected>Medium Priority</option>
+                    <option value="high">High Priority</option>
+                </select>
+                <select id="modal-task-column" class="input-std bg-gray-800">
+                    <option value="inbox">Inbox</option>
+                    <option value="todo">To Do</option>
+                    <option value="progress">In Progress</option>
+                </select>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button onclick="app.closeModal()" class="px-4 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5">Cancel</button>
+                <button onclick="kanban.addTaskFromModal()" class="px-4 py-2 rounded-lg bg-accent-600 text-white font-medium hover:bg-accent-700">Add Task</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Utilities ---
+        const $ = (sel) => document.querySelector(sel);
+        const $$ = (sel) => document.querySelectorAll(sel);
+        
+        // CSS Classes helpers
+        const css = {
+            input: "bg-gray-900/50 border border-gray-700 text-gray-200 text-sm rounded-xl focus:ring-accent-500 focus:border-accent-500 block w-full p-2.5",
+            btnSec: "bg-gray-700 hover:bg-gray-600 text-white font-medium rounded-lg text-sm px-3 py-2 transition-colors",
+            btnPri: "bg-accent-600 hover:bg-accent-700 text-white font-medium rounded-lg text-sm px-3 py-2 transition-colors",
+        };
+
+        // Apply helper classes to templates on load would be ideal, but for single file simple raw html is fine.
+        // I'll manually add classes in HTML above for simplicity.
+
+        // --- Store (Local Storage) ---
+        const store = {
+            get: (key, def) => {
+                const item = localStorage.getItem(`nexus_${key}`);
+                return item ? JSON.parse(item) : def;
+            },
+            set: (key, val) => {
+                localStorage.setItem(`nexus_${key}`, JSON.stringify(val));
+            }
+        };
+
+        // --- Router ---
+        const router = {
+            current: 'dashboard',
+            init: () => {
+                router.navigate(router.current);
+            },
+            navigate: (page) => {
+                router.current = page;
+                
+                // Update Nav UI
+                $$('.nav-item').forEach(el => {
+                    if (el.getAttribute('onclick').includes(page)) {
+                        el.classList.add('bg-white/5', 'text-white');
+                        el.classList.remove('text-gray-400');
+                        el.querySelector('i').classList.add('text-accent-500');
+                    } else {
+                        el.classList.remove('bg-white/5', 'text-white');
+                        el.classList.add('text-gray-400');
+                        el.querySelector('i').classList.remove('text-accent-500');
+                    }
+                });
+
+                // Inject Content
+                const content = $('#app-content');
+                const tpl = $(`#tpl-${page}`);
+                if (tpl) {
+                    content.innerHTML = '';
+                    content.appendChild(tpl.content.cloneNode(true));
+                }
+
+                // Initialize Page Logic
+                if (page === 'dashboard') app.initDashboard();
+                if (page === 'tasks') kanban.render();
+                if (page === 'notes') notesApp.init();
+                if (page === 'focus') focusTimer.init();
+                
+                // Mobile menu close
+                if (window.innerWidth < 768) {
+                    $('#sidebar').classList.add('hidden');
+                }
+            }
+        };
+
+        // --- App Logic ---
+        const app = {
+            init: () => {
+                router.init();
+                // Mobile Menu
+                $('#mobileMenuBtn').addEventListener('click', () => {
+                    $('#sidebar').classList.toggle('hidden');
+                    $('#sidebar').classList.toggle('absolute');
+                    $('#sidebar').classList.toggle('h-full');
+                    $('#sidebar').classList.toggle('z-50');
+                });
+                // Today's Date
+                const dateOpts = { weekday: 'short', month: 'short', day: 'numeric' };
+                // Using a getter here for the date injection in dashboard
+            },
+
+            initDashboard: () => {
+                $('#current-date').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+                
+                // Metrics
+                const tasks = store.get('tasks', []);
+                const doneCount = tasks.filter(t => t.column === 'done').length;
+                $('#dash-tasks-done').innerText = doneCount;
+                
+                // Focus time (mock stored value)
+                const focusMins = store.get('today_focus_mins', 0);
+                $('#dash-focus-mins').innerText = focusMins;
+
+                // Priority List (Top 3 high priority not done)
+                const prioTasks = tasks.filter(t => t.priority === 'high' && t.column !== 'done').slice(0, 3);
+                const list = $('#dash-priority-list');
+                list.innerHTML = '';
+                if (prioTasks.length === 0) {
+                    list.innerHTML = `<div class="text-center py-6 text-gray-500 text-sm">No high priority tasks pending.</div>`;
+                } else {
+                    prioTasks.forEach(t => {
+                        const div = document.createElement('div');
+                        div.className = 'flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5';
+                        div.innerHTML = `
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                                <span class="text-sm font-medium text-gray-200">${t.title}</span>
+                            </div>
+                            <span class="text-xs text-gray-500 capitalize">${t.column}</span>
+                        `;
+                        list.appendChild(div);
+                    });
+                }
+
+                // Recent Notes
+                const notes = store.get('notes', []);
+                const noteList = $('#dash-notes-list');
+                noteList.innerHTML = '';
+                if(notes.length === 0) {
+                     noteList.innerHTML = `<div class="text-center py-6 text-gray-500 text-sm">No notes created yet.</div>`;
+                } else {
+                    notes.slice(0, 3).forEach(n => {
+                         const div = document.createElement('div');
+                        div.className = 'p-3 rounded-xl bg-white/5 border border-white/5 cursor-pointer hover:bg-white/10 transition-colors';
+                        div.onclick = () => { router.navigate('notes'); notesApp.select(n.id); };
+                        div.innerHTML = `
+                            <h4 class="text-sm font-bold text-gray-300 truncate">${n.title || 'Untitled'}</h4>
+                            <p class="text-xs text-gray-500 truncate mt-1">${n.content.substring(0, 50)}...</p>
+                        `;
+                        noteList.appendChild(div);
+                    });
+                }
+                
+                // Enter key for quick task
+                $('#quick-task-input').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') app.addQuickTask();
+                });
+            },
+
+            addQuickTask: () => {
+                const input = $('#quick-task-input');
+                if (!input.value.trim()) return;
+                kanban.addTask({
+                    id: Date.now(),
+                    title: input.value,
+                    desc: '',
+                    priority: 'medium',
+                    column: 'inbox',
+                    created: new Date()
+                });
+                input.value = '';
+                // Toast notification (simple alert for now)
+                // In a full app, I'd build a toast container.
+                app.initDashboard(); // refresh
+            },
+
+            showAddTaskModal: () => {
+                $('#modal-task').classList.remove('hidden');
+                $('#modal-task-title').focus();
+            },
+
+            closeModal: () => {
+                $('#modal-task').classList.add('hidden');
+                $('#modal-task-title').value = '';
+                $('#modal-task-desc').value = '';
+            }
+        };
+
+        // --- Kanban Logic ---
+        const kanban = {
+            data: [],
+            draggedItem: null,
+
+            addTask: (task) => {
+                const tasks = store.get('tasks', []);
+                tasks.unshift(task);
+                store.set('tasks', tasks);
+            },
+
+            addTaskFromModal: () => {
+                const title = $('#modal-task-title').value;
+                if (!title) return;
+                const task = {
+                    id: Date.now(),
+                    title: title,
+                    desc: $('#modal-task-desc').value,
+                    priority: $('#modal-task-priority').value,
+                    column: $('#modal-task-column').value,
+                    created: new Date()
+                };
+                kanban.addTask(task);
+                app.closeModal();
+                kanban.render();
+            },
+
+            render: () => {
+                const tasks = store.get('tasks', []);
+                // Clear columns
+                ['inbox', 'todo', 'progress', 'done'].forEach(c => {
+                    $(`#col-${c}`).innerHTML = '';
+                    $(`#count-${c}`).innerText = tasks.filter(t => t.column === c).length;
+                });
+
+                tasks.forEach(task => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-card p-3 rounded-lg cursor-grab active:cursor-grabbing group relative';
+                    card.draggable = true;
+                    
+                    // Priority Color
+                    let priColor = 'bg-gray-500';
+                    if (task.priority === 'high') priColor = 'bg-red-500';
+                    if (task.priority === 'medium') priColor = 'bg-yellow-500';
+                    if (task.priority === 'low') priColor = 'bg-blue-500';
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="w-8 h-1 rounded-full ${priColor} mb-2"></div>
+                            <button onclick="kanban.delete(${task.id})" class="text-gray-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"><i class="ph-bold ph-x"></i></button>
+                        </div>
+                        <h4 class="text-sm font-semibold text-gray-200 mb-1 leading-tight">${task.title}</h4>
+                        ${task.desc ? `<p class="text-xs text-gray-500 line-clamp-2">${task.desc}</p>` : ''}
+                        
+                        <!-- Mobile/Click Move Controls -->
+                        <div class="mt-3 flex gap-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity md:hidden">
+                            <button class="text-xs bg-gray-700 p-1 rounded" onclick="kanban.move(${task.id}, 'prev')"><</button>
+                            <button class="text-xs bg-gray-700 p-1 rounded" onclick="kanban.move(${task.id}, 'next')">></button>
+                        </div>
+                    `;
+
+                    // Drag Events
+                    card.addEventListener('dragstart', () => { kanban.draggedItem = task; card.classList.add('opacity-50'); });
+                    card.addEventListener('dragend', () => { kanban.draggedItem = null; card.classList.remove('opacity-50'); });
+
+                    $(`#col-${task.column}`).appendChild(card);
+                });
+            },
+
+            allowDrop: (ev) => {
+                ev.preventDefault();
+            },
+
+            drop: (ev) => {
+                ev.preventDefault();
+                // Find closest column id
+                let target = ev.target;
+                while (target && !target.id?.startsWith('col-')) {
+                    target = target.parentElement;
+                }
+                if (!target) return;
+                
+                const newCol = target.id.replace('col-', '');
+                if (kanban.draggedItem && kanban.draggedItem.column !== newCol) {
+                    kanban.updateTaskColumn(kanban.draggedItem.id, newCol);
+                }
+            },
+
+            updateTaskColumn: (id, col) => {
+                let tasks = store.get('tasks', []);
+                const idx = tasks.findIndex(t => t.id === id);
+                if (idx > -1) {
+                    tasks[idx].column = col;
+                    store.set('tasks', tasks);
+                    kanban.render();
+                    
+                    // If moving to done, trigger simple confetti effect via console or animation (skipped for simplicity)
+                }
+            },
+
+            delete: (id) => {
+                let tasks = store.get('tasks', []);
+                tasks = tasks.filter(t => t.id !== id);
+                store.set('tasks', tasks);
+                kanban.render();
+            }
+        };
+
+        // --- Notes Logic ---
+        const notesApp = {
+            activeId: null,
+            
+            init: () => {
+                notesApp.renderList();
+                // If notes exist, select first, else clear editor
+                const notes = store.get('notes', []);
+                if (notes.length > 0 && !notesApp.activeId) {
+                    notesApp.select(notes[0].id);
+                } else if (notesApp.activeId) {
+                    notesApp.select(notesApp.activeId);
+                }
+            },
+
+            create: () => {
+                const newNote = {
+                    id: Date.now(),
+                    title: 'Untitled Note',
+                    content: '',
+                    updated: new Date()
+                };
+                const notes = store.get('notes', []);
+                notes.unshift(newNote);
+                store.set('notes', notes);
+                notesApp.select(newNote.id);
+                notesApp.renderList();
+            },
+
+            renderList: () => {
+                const notes = store.get('notes', []);
+                const list = $('#notes-list');
+                list.innerHTML = '';
+                notes.forEach(n => {
+                    const div = document.createElement('div');
+                    div.className = `p-3 rounded-lg cursor-pointer mb-1 transition-colors ${n.id === notesApp.activeId ? 'bg-accent-600 text-white' : 'hover:bg-white/5 text-gray-400'}`;
+                    div.onclick = () => notesApp.select(n.id);
+                    div.innerHTML = `
+                        <div class="font-medium text-sm truncate">${n.title || 'Untitled'}</div>
+                        <div class="text-xs opacity-70 truncate">${new Date(n.updated).toLocaleDateString()}</div>
+                    `;
+                    list.appendChild(div);
+                });
+            },
+
+            select: (id) => {
+                notesApp.activeId = id;
+                const notes = store.get('notes', []);
+                const note = notes.find(n => n.id === id);
+                
+                $('#empty-note-state').classList.add('hidden');
+                $('#note-title').value = note.title;
+                $('#note-content').value = note.content;
+                notesApp.updateMeta(note.content);
+                notesApp.renderList();
+            },
+
+            saveCurrent: () => {
+                if (!notesApp.activeId) return;
+                const notes = store.get('notes', []);
+                const idx = notes.findIndex(n => n.id === notesApp.activeId);
+                if (idx > -1) {
+                    notes[idx].title = $('#note-title').value;
+                    notes[idx].content = $('#note-content').value;
+                    notes[idx].updated = new Date();
+                    store.set('notes', notes);
+                    notesApp.updateMeta(notes[idx].content);
+                    // Debounce list re-render? No need for small app.
+                    // Just update title in list specific element if we want optim.
+                }
+            },
+
+            updateMeta: (text) => {
+                const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+                $('#note-meta').innerText = `${words} words`;
+            },
+
+            deleteCurrent: () => {
+                if(!notesApp.activeId) return;
+                if(confirm('Delete this note?')) {
+                    let notes = store.get('notes', []);
+                    notes = notes.filter(n => n.id !== notesApp.activeId);
+                    store.set('notes', notes);
+                    notesApp.activeId = null;
+                    
+                    $('#note-title').value = '';
+                    $('#note-content').value = '';
+                    $('#empty-note-state').classList.remove('hidden');
+                    notesApp.renderList();
+                }
+            },
+
+            aiSummarize: () => {
+                const content = $('#note-content').value;
+                if (!content) return;
+                
+                // Simulating AI
+                const btn = $('button[title="AI Summarize (Simulated)"]');
+                const orig = btn.innerHTML;
+                btn.innerHTML = `<i class="ph ph-spinner animate-spin"></i>`;
+                
+                setTimeout(() => {
+                    // Append a mock summary
+                    const summary = `\n\n--- AI Summary ---\n• Key point extracted from text.\n• Actionable item identified.\n• Tone is informal.`;
+                    $('#note-content').value += summary;
+                    notesApp.saveCurrent();
+                    btn.innerHTML = orig;
+                }, 1000);
+            }
+        };
+
+        // --- Focus Timer Logic ---
+        const focusTimer = {
+            timer: null,
+            timeLeft: 25 * 60,
+            mode: 'pomodoro', // pomodoro, short, long
+            isRunning: false,
+            audio: null,
+
+            init: () => {
+                focusTimer.updateDisplay();
+            },
+
+            setMode: (mode) => {
+                focusTimer.pause();
+                focusTimer.mode = mode;
+                
+                // Update UI buttons
+                ['pomodoro', 'short', 'long'].forEach(m => {
+                    const btn = $(`#btn-${m}`);
+                    if (m === mode) {
+                        btn.className = "px-4 py-1.5 rounded-full text-sm font-medium bg-accent-600 text-white transition-all";
+                    } else {
+                        btn.className = "px-4 py-1.5 rounded-full text-sm font-medium text-gray-400 hover:text-white hover:bg-white/10 transition-all";
+                    }
+                });
+
+                if (mode === 'pomodoro') focusTimer.timeLeft = 25 * 60;
+                if (mode === 'short') focusTimer.timeLeft = 5 * 60;
+                if (mode === 'long') focusTimer.timeLeft = 15 * 60;
+                
+                $('#focus-message').innerText = mode === 'pomodoro' ? 'Ready to focus?' : 'Time to recharge.';
+                focusTimer.updateDisplay();
+            },
+
+            toggle: () => {
+                if (focusTimer.isRunning) {
+                    focusTimer.pause();
+                } else {
+                    focusTimer.start();
+                }
+            },
+
+            start: () => {
+                if (focusTimer.isRunning) return;
+                focusTimer.isRunning = true;
+                $('#timer-toggle-btn').innerText = 'PAUSE';
+                $('#timer-toggle-btn').classList.replace('bg-white', 'bg-red-100');
+                
+                focusTimer.timer = setInterval(() => {
+                    if (focusTimer.timeLeft > 0) {
+                        focusTimer.timeLeft--;
+                        focusTimer.updateDisplay();
+                    } else {
+                        focusTimer.pause();
+                        // Play alarm sound (mock)
+                        alert("Time's up!");
+                        // Add to stats
+                        if(focusTimer.mode === 'pomodoro') {
+                            const current = store.get('today_focus_mins', 0);
+                            store.set('today_focus_mins', current + 25);
+                        }
+                    }
+                }, 1000);
+            },
+
+            pause: () => {
+                clearInterval(focusTimer.timer);
+                focusTimer.isRunning = false;
+                $('#timer-toggle-btn').innerText = 'START';
+                $('#timer-toggle-btn').classList.replace('bg-red-100', 'bg-white');
+            },
+
+            reset: () => {
+                focusTimer.pause();
+                focusTimer.setMode(focusTimer.mode);
+            },
+
+            updateDisplay: () => {
+                const m = Math.floor(focusTimer.timeLeft / 60);
+                const s = focusTimer.timeLeft % 60;
+                $('#timer-display').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            },
+
+            // Audio Mock
+            playAmbient: (type) => {
+                // In a real app, this would play loopable mp3s. 
+                // Since this is a single file text output, we simulated the UI state change.
+                const cards = $$('.glass-card'); 
+                // Reset visual state
+                $('#focus-message').innerText = `Playing ${type} sound... (Simulated)`;
+            },
+
+            toggleSound: () => {
+                 $('#focus-message').innerText = 'Sound Muted';
+            }
+        };
+
+        // --- Tools Logic ---
+        const tools = {
+            generateCitation: (format) => {
+                const author = $('#cite-author').value;
+                const title = $('#cite-title').value;
+                const source = $('#cite-source').value;
+                const year = $('#cite-year').value;
+                const url = $('#cite-url').value;
+                
+                let res = '';
+                if (format === 'apa') {
+                    // Smith, J. (2025). Title. Publisher.
+                    res = `${author} (${year}). *${title}*. ${source}. ${url}`;
+                } else if (format === 'mla') {
+                    // Smith, John. Title. Publisher, 2025.
+                    res = `${author}. *${title}*. ${source}, ${year}. ${url}`;
+                } else if (format === 'bibtex') {
+                    res = `@misc{cite_${year}, author="{${author}}", title="{${title}}", year={${year}}, publisher="{${source}}"}`;
+                }
+                
+                $('#cite-output').innerText = res || 'Please fill in fields.';
+            },
+
+            formalizeEmail: (tone) => {
+                const input = $('#email-input').value;
+                if(!input) return;
+                
+                $('#email-output-container').classList.remove('hidden');
+                let out = '';
+                
+                // Simple rule-based mock AI
+                if (tone === 'polite') {
+                    out = `Dear [Name],\n\nI hope this message finds you well.\n\nRegarding the matter of "${input.substring(0, 15)}...":\n\n${input}\n\nPlease let me know if this aligns with your expectations.\n\nBest regards,\n[Your Name]`;
+                } else {
+                    out = `Team,\n\n${input}\n\nAction required immediately.\n\nThanks,\n[Your Name]`;
+                }
+                
+                $('#email-output').innerText = out;
+            },
+            
+            copyCitation: () => {
+                const text = $('#cite-output').innerText;
+                navigator.clipboard.writeText(text);
+                alert('Copied to clipboard');
+            }
+        };
+
+        // Start
+        app.init();
+
+        // Inject classes for inputs inputs manually to save repetition in HTML
+        $$('.input-std').forEach(el => el.className += " " + css.input);
+        $$('.btn-primary').forEach(el => el.className += " " + css.btnPri);
+        $$('.btn-secondary').forEach(el => el.className += " " + css.btnSec);
+
+    </script>
+</body>
+</html>
